@@ -16,6 +16,99 @@ document.addEventListener('DOMContentLoaded', () => {
   const cursorLabel = document.getElementById('cursor-label');
   const particleCanvas = document.getElementById('zero-g-canvas');
 
+  function initFaqBot() {
+    const launcher = document.getElementById('faq-bot-launcher');
+    const panel = document.getElementById('faq-bot-panel');
+    const closeButton = document.getElementById('faq-bot-close');
+    const messages = document.getElementById('faq-bot-messages');
+    const options = document.getElementById('faq-bot-options');
+
+    if (!launcher || !panel || !closeButton || !messages || !options) return;
+
+    const faqEntries = [
+      {
+        question: 'Is PepperVA open source?',
+        answer: "It's source-available: you can read, run and modify it for personal and other noncommercial use under the PolyForm Noncommercial License. Commercial use needs a license from the author."
+      },
+      {
+        question: 'Is it really free?',
+        answer: 'Yes, for personal use.'
+      },
+      {
+        question: 'Does my voice leave my PC?',
+        answer: 'No. Hearing, thinking, voice and memory run locally. Telegram is optional and, if you use it, those messages go through Telegram.'
+      },
+      {
+        question: 'Is my memory encrypted?',
+        answer: "No. It's stored locally in the data folder on your drive. Keep that folder private, and never share data\\settings.json (it holds your Telegram token)."
+      },
+      {
+        question: 'Do I need Telegram?',
+        answer: 'No. It is optional and off until you add your own bot token.'
+      },
+      {
+        question: 'Why do I have to make my own Telegram bot?',
+        answer: "Telegram lets one program collect a bot's messages, and the token is its master key. A personal bot keeps your Pepper private to you."
+      },
+      {
+        question: 'Can friends use my Pepper?',
+        answer: 'If you enable it, you can invite friends on Telegram with /invite. They get their own private chat and memory and can never control your PC.'
+      },
+      {
+        question: 'Which brain does she use and can I change it?',
+        answer: 'qwen2.5:3b (or 1.5b on small PCs) through Ollama. Change ollama_model in data\\settings.json. Each model has its own license.'
+      },
+      {
+        question: 'Does she work offline?',
+        answer: 'Yes after setup, except weather and Telegram.'
+      },
+      {
+        question: 'Will she delete or change my files by herself?',
+        answer: 'Never without asking. Tidy-ups show a plan, ask for a yes, and can be undone.'
+      }
+    ];
+
+    function appendMessage(text, type) {
+      const message = document.createElement('p');
+      message.className = `faq-bot-message faq-bot-message-${type}`;
+      message.textContent = text;
+      messages.appendChild(message);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    faqEntries.forEach(({ question, answer }) => {
+      const questionButton = document.createElement('button');
+      questionButton.className = 'faq-bot-option';
+      questionButton.type = 'button';
+      questionButton.textContent = question;
+      questionButton.addEventListener('click', () => {
+        appendMessage(question, 'question');
+        appendMessage(answer, 'answer');
+      });
+      options.appendChild(questionButton);
+    });
+
+    function setOpen(isOpen) {
+      panel.hidden = !isOpen;
+      launcher.setAttribute('aria-expanded', String(isOpen));
+      if (isOpen) {
+        const firstOption = options.querySelector('button');
+        if (firstOption) firstOption.focus();
+      } else {
+        launcher.focus();
+      }
+    }
+
+    launcher.addEventListener('click', () => setOpen(panel.hidden));
+    closeButton.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panel.hidden) setOpen(false);
+    });
+  }
+
+  initFaqBot();
+  const isFaqBotTarget = (target) => target instanceof Element && target.closest('.faq-bot-widget') !== null;
+
   // Touch device detection
   const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
@@ -54,8 +147,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Zero-lag tracking for inner dot
     cursorDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
 
-    // Spawn zero-G trail particles on movement
-    spawnMovementParticles(mouseX, mouseY);
+    if (!isFaqBotTarget(e.target)) {
+      spawnMovementParticles(mouseX, mouseY);
+    }
   });
 
   // Smooth lerp helper
@@ -99,6 +193,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Mousedown Shockwave Ripple & Particle Burst (No transform override!)
   window.addEventListener('mousedown', (e) => {
+    if (isFaqBotTarget(e.target)) return;
+
     clickPulse = 0.85;
 
     // Trigger inner ripple animation
@@ -112,7 +208,8 @@ document.addEventListener('DOMContentLoaded', () => {
     spawnClickBurst(e.clientX, e.clientY);
   });
 
-  window.addEventListener('mouseup', () => {
+  window.addEventListener('mouseup', (e) => {
+    if (isFaqBotTarget(e.target)) return;
     clickPulse = 1.15;
   });
 
@@ -255,6 +352,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const magneticTargets = document.querySelectorAll('a, button, [data-magnetic]');
 
   magneticTargets.forEach((target) => {
+    if (target.closest('.faq-bot-widget')) return;
+
     target.addEventListener('mouseenter', () => {
       cursorRing.classList.add('hovered');
 
@@ -326,81 +425,13 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // Voice Showcase interactions
+    // Voice card selection
     const voiceCards = document.querySelectorAll('.voice-card');
-    const bannerTitle = document.getElementById('banner-voice-title');
-    const bannerSub = document.getElementById('banner-voice-sub');
-
-    const voicePresets = {
-      time: {
-        title: "Simulating: “Hey Pepper, what time is it”",
-        sub: "Listening via local Whisper STT • System Clock Synchronized • Instant Local Audio"
-      },
-      apps: {
-        title: "Simulating: “Hey Pepper, open Chrome & show downloads”",
-        sub: "Win32 ShellExecute • Chrome launched & Downloads directory opened locally"
-      },
-      memory: {
-        title: "Simulating: “Remember that my birthday is April 4th”",
-        sub: "Stored in data\\ • Preserved on your PC • Easily copied to updates"
-      },
-      weather: {
-        title: "Simulating: “Hey Pepper, what's the weather”",
-        sub: "Minimal live weather & city lookup • Spoken response via local TTS"
-      }
-    };
-
-    // Digital Equalizer Console (Replaces the 2 wave lines, exact same length)
-    const eqContainer = document.getElementById('eq-bars-container');
-    const barCount = 18;
-    const eqBars = [];
-    let eqActive = false;
-
-    if (eqContainer) {
-      eqContainer.innerHTML = '';
-      for (let i = 0; i < barCount; i++) {
-        const bar = document.createElement('div');
-        bar.className = 'eq-bar';
-        eqContainer.appendChild(bar);
-        eqBars.push({
-          el: bar,
-          baseHeight: 5 + Math.sin((i / barCount) * Math.PI) * 12,
-          phase: Math.random() * Math.PI * 2,
-          speed: Math.random() * 0.08 + 0.04
-        });
-      }
-
-      function animateEqualizer() {
-        const mult = eqActive ? 1.6 : 0.85;
-        eqBars.forEach((b) => {
-          b.phase += b.speed;
-          const osc = (Math.sin(b.phase) + 1) * 0.5;
-          const h = Math.max(4, b.baseHeight * mult * osc + (eqActive ? 4 : 0));
-          b.el.style.height = `${Math.min(h, 24)}px`;
-        });
-        requestAnimationFrame(animateEqualizer);
-      }
-      requestAnimationFrame(animateEqualizer);
-    }
-
-    function surgeEqualizer() {
-      eqActive = true;
-      setTimeout(() => {
-        eqActive = false;
-      }, 1500);
-    }
 
     voiceCards.forEach((card) => {
       card.addEventListener('click', () => {
         voiceCards.forEach((c) => c.classList.remove('active'));
         card.classList.add('active');
-
-        const vKey = card.getAttribute('data-voice');
-        if (voicePresets[vKey] && bannerTitle && bannerSub) {
-          bannerTitle.textContent = voicePresets[vKey].title;
-          bannerSub.textContent = voicePresets[vKey].sub;
-          surgeEqualizer();
-        }
       });
     });
 
@@ -453,26 +484,37 @@ document.addEventListener('DOMContentLoaded', () => {
        ========================================================================== */
     const sections = document.querySelectorAll('section[id]');
     const navLinks = document.querySelectorAll('.nav-link');
+    const navSectionById = new Map([
+      ['hero', 'hero'],
+      ['using-assistant', 'using-assistant'],
+      ['telegram', 'using-assistant'],
+      ['install', 'install'],
+      ['features', 'features'],
+      ['architecture', 'features'],
+      ['doctor', 'doctor'],
+      ['requirements', 'requirements']
+    ]);
 
-    window.addEventListener('scroll', () => {
-      let current = '';
-      const scrollPosition = window.pageYOffset + 140;
+    function updateActiveNav() {
+      let activeSection = 'hero';
+      const scrollPosition = window.scrollY + 140;
 
       sections.forEach((section) => {
-        const sectionTop = section.offsetTop;
-        const sectionHeight = section.offsetHeight;
-        if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-          current = section.getAttribute('id');
+        const navSection = navSectionById.get(section.id);
+        const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+        if (navSection && scrollPosition >= sectionTop) {
+          activeSection = navSection;
         }
       });
 
       navLinks.forEach((link) => {
-        link.classList.remove('active');
-        if (link.getAttribute('href') === `#${current}`) {
-          link.classList.add('active');
-        }
+        link.classList.toggle('active', link.getAttribute('href') === `#${activeSection}`);
       });
-    });
+    }
+
+    window.addEventListener('scroll', updateActiveNav, { passive: true });
+    window.addEventListener('resize', updateActiveNav);
+    updateActiveNav();
   }
 
 });
