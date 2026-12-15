@@ -49,3 +49,6 @@ Run the Doctor and send `logs\doctor.txt` (and `logs\setup.log` if setup failed)
 
 ---
 PepperVA, built by Aadi.
+
+## License
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](./LICENSE.md).
