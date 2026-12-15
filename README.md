@@ -62,8 +62,16 @@ To uninstall, double-click `extras\Uninstall PepperVA.bat`, then delete the fold
 
 ## Privacy and license
 
+<<<<<<< HEAD
 Microphone audio is not uploaded. Hearing, thinking, voice, and memory run on your PC; memory is stored locally in the `data` folder and is **not encrypted**. Internet access is used for setup downloads and weather/city lookups, and Telegram only if you enable it.
 
 PepperVA 5.0 and later is source-available under the **PolyForm Noncommercial License 1.0.0**. It is free for personal, hobby, educational, and research use. Commercial use requires a separate license from the author. Versions up to 4.5 remain under GPL-3.0 for copies already distributed.
 
 PepperVA, built by Aadi. © 2026 Aadi. Free for personal use under the PolyForm Noncommercial License 1.0.0.
+=======
+---
+PepperVA, built by Aadi.
+
+## License
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](./LICENSE).
+>>>>>>> 911ebe43a057c04bc5b7364fd3dfbcb69fa0e972
